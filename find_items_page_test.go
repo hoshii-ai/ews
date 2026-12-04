@@ -322,3 +322,61 @@ func TestFindItemsPagesValidatesItsInput(t *testing.T) {
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "offset must not be negative")
 }
+
+func TestFindItemsPageQueryStringRequestGolden(t *testing.T) {
+	srv, _, bodies := newServer(t, reply{200, fixture(t, "find_query_page.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	_, err := FindItemsPage(context.Background(), c, FolderRef{Id: "AAOrders=="}, FindItemsOptions{
+		QueryString:          `contract from:"ann" received:>=2024-05-01`,
+		MaxEntries:           25,
+		SortBy:               "item:DateTimeReceived",
+		AdditionalProperties: []string{"item:Subject"},
+	})
+	require.NoError(t, err)
+	golden(t, "find_query_request.golden.xml", requestBody(t, (*bodies)[0]))
+}
+
+func TestFindItemsPageQueryStringFollowsTheParentFolderIds(t *testing.T) {
+	srv, _, bodies := newServer(t, reply{200, fixture(t, "find_query_page.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	_, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{QueryString: "a & b", SortBy: "item:DateTimeReceived"})
+	require.NoError(t, err)
+	body := (*bodies)[0]
+	assert.Regexp(t, `(?s)<IndexedPageItemView.*<SortOrder.*<ParentFolderIds.*<QueryString[^>]*>a &amp; b</QueryString>\s*</FindItem>`, body)
+	assert.NotContains(t, body, "<Restriction")
+}
+
+func TestFindItemsPageWithoutQueryStringSendsNone(t *testing.T) {
+	srv, _, bodies := newServer(t, reply{200, fixture(t, "find_empty.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	_, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{})
+	require.NoError(t, err)
+	assert.NotContains(t, (*bodies)[0], "QueryString")
+}
+
+func TestFindItemsPageQueryStringExcludesRestriction(t *testing.T) {
+	c := NewContextClient("http://127.0.0.1:0", "u", "p", nil)
+	_, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{
+		QueryString: "x",
+		Restriction: DateTimeReceivedSince(time.Now()),
+	})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "QueryString")
+}
+
+func TestFindItemsPageReturnsTheSearchProperties(t *testing.T) {
+	srv, _, _ := newServer(t, reply{200, fixture(t, "find_query_page.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	res, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{QueryString: "x"})
+	require.NoError(t, err)
+	require.Len(t, res.Items, 2)
+	assert.Equal(t, "Invoice", res.Items[0].Subject)
+	assert.Equal(t, "please pay", res.Items[0].Preview)
+	assert.True(t, res.Items[0].HasAttachments)
+	assert.Equal(t, "Ann Lee", res.Items[0].From.Name)
+	assert.Equal(t, "ann@example.com", res.Items[0].From.EmailAddress)
+	require.Len(t, res.Items[0].ToRecipients, 2)
+	assert.Equal(t, "bob@example.com", res.Items[0].ToRecipients[1].EmailAddress)
+	assert.Empty(t, res.Items[1].Subject)
+	assert.Empty(t, res.Items[1].ToRecipients)
+}

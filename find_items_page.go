@@ -17,6 +17,10 @@ const (
 // FindItemsOptions tunes FindItemsPage and FindItemsPages.
 type FindItemsOptions struct {
 	Restriction *Restriction
+	// QueryString is an Advanced Query Syntax (AQS) query that uses the folder's
+	// content index. It cannot be combined with Restriction. Search folders
+	// ignore it.
+	QueryString string
 	// Offset and MaxEntries drive IndexedPageItemView (BasePoint=Beginning).
 	// MaxEntries defaults to 100 and is capped at 1000.
 	Offset     int
@@ -26,6 +30,9 @@ type FindItemsOptions struct {
 	Ascending bool
 	// AdditionalProperties are FieldURIs. item:DateTimeReceived,
 	// item:ParentFolderId and message:InternetMessageId are always requested.
+	// FoundItem carries Subject, Preview, HasAttachments, From and ToRecipients
+	// when item:Subject, item:Preview, item:HasAttachments, message:From and
+	// message:ToRecipients are listed.
 	AdditionalProperties []string
 	// Associated searches folder-associated (FAI) items, e.g. configuration
 	// items, instead of regular mail (Traversal=Associated).
@@ -42,6 +49,11 @@ type FoundItem struct {
 	InternetMessageId string
 	DateTimeReceived  time.Time
 	ParentFolderId    string
+	Subject           string
+	Preview           string
+	HasAttachments    bool
+	From              EmailAddress
+	ToRecipients      []EmailAddress
 }
 
 // FindItemsPageResult is one page of FindItemsPage.
@@ -95,6 +107,11 @@ type findItemsPageRequest struct {
 	Restriction     *Restriction        `xml:"http://schemas.microsoft.com/exchange/services/2006/messages Restriction,omitempty"`
 	SortOrder       *sortOrder          `xml:"http://schemas.microsoft.com/exchange/services/2006/messages SortOrder,omitempty"`
 	ParentFolderIds folderRefs          `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ParentFolderIds"`
+	QueryString     string              `xml:"http://schemas.microsoft.com/exchange/services/2006/messages QueryString,omitempty"`
+}
+
+type mailboxList struct {
+	Mailbox []EmailAddress `xml:"http://schemas.microsoft.com/exchange/services/2006/types Mailbox"`
 }
 
 type foundItemXML struct {
@@ -102,6 +119,13 @@ type foundItemXML struct {
 	ParentFolderId    *ItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types ParentFolderId"`
 	DateTimeReceived  string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types DateTimeReceived"`
 	InternetMessageId string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types InternetMessageId"`
+	Subject           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Subject"`
+	Preview           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Preview"`
+	HasAttachments    bool    `xml:"http://schemas.microsoft.com/exchange/services/2006/types HasAttachments"`
+	From              struct {
+		Mailbox EmailAddress `xml:"http://schemas.microsoft.com/exchange/services/2006/types Mailbox"`
+	} `xml:"http://schemas.microsoft.com/exchange/services/2006/types From"`
+	ToRecipients mailboxList `xml:"http://schemas.microsoft.com/exchange/services/2006/types ToRecipients"`
 }
 
 type findItemsPageMessage struct {
@@ -160,6 +184,9 @@ func FindItemsPages(ctx context.Context, c ContextClient, folders []FolderRef, o
 	if o.Offset < 0 {
 		return nil, errors.New("ews: FindItemsPages offset must not be negative")
 	}
+	if o.QueryString != "" && o.Restriction != nil {
+		return nil, errors.New("ews: FindItemsPages cannot combine QueryString and Restriction")
+	}
 	max := o.MaxEntries
 	if max <= 0 {
 		max = defaultFindItemsPage
@@ -187,6 +214,7 @@ func FindItemsPages(ctx context.Context, c ContextClient, folders []FolderRef, o
 		View:            indexedPageItemView{MaxEntriesReturned: max, Offset: o.Offset, BasePoint: "Beginning"},
 		Restriction:     o.Restriction,
 		ParentFolderIds: newFolderRefs(folders),
+		QueryString:     o.QueryString,
 	}
 	if o.Mailbox != "" {
 		for i := range req.ParentFolderIds.DistinguishedFolderId {
@@ -277,6 +305,11 @@ func (m findItemsPageMessage) foundItems() ([]FoundItem, error) {
 			ItemId:            it.ItemId.Id,
 			ChangeKey:         it.ItemId.ChangeKey,
 			InternetMessageId: it.InternetMessageId,
+			Subject:           it.Subject,
+			Preview:           it.Preview,
+			HasAttachments:    it.HasAttachments,
+			From:              it.From.Mailbox,
+			ToRecipients:      it.ToRecipients.Mailbox,
 		}
 		if it.ParentFolderId != nil {
 			fi.ParentFolderId = it.ParentFolderId.Id
