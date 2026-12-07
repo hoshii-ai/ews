@@ -30,9 +30,9 @@ type FindItemsOptions struct {
 	Ascending bool
 	// AdditionalProperties are FieldURIs. item:DateTimeReceived,
 	// item:ParentFolderId and message:InternetMessageId are always requested.
-	// FoundItem carries Subject, Preview, HasAttachments, From and ToRecipients
-	// when item:Subject, item:Preview, item:HasAttachments, message:From and
-	// message:ToRecipients are listed.
+	// FoundItem carries Subject, Preview, HasAttachments, Size, From and
+	// ToRecipients when item:Subject, item:Preview, item:HasAttachments,
+	// item:Size, message:From and message:ToRecipients are listed.
 	AdditionalProperties []string
 	// Associated searches folder-associated (FAI) items, e.g. configuration
 	// items, instead of regular mail (Traversal=Associated).
@@ -52,8 +52,10 @@ type FoundItem struct {
 	Subject           string
 	Preview           string
 	HasAttachments    bool
-	From              EmailAddress
-	ToRecipients      []EmailAddress
+	// Size is the item size in bytes when item:Size is listed.
+	Size         int64
+	From         EmailAddress
+	ToRecipients []EmailAddress
 }
 
 // FindItemsPageResult is one page of FindItemsPage.
@@ -122,6 +124,7 @@ type foundItemXML struct {
 	Subject           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Subject"`
 	Preview           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Preview"`
 	HasAttachments    bool    `xml:"http://schemas.microsoft.com/exchange/services/2006/types HasAttachments"`
+	Size              int64   `xml:"http://schemas.microsoft.com/exchange/services/2006/types Size"`
 	From              struct {
 		Mailbox EmailAddress `xml:"http://schemas.microsoft.com/exchange/services/2006/types Mailbox"`
 	} `xml:"http://schemas.microsoft.com/exchange/services/2006/types From"`
@@ -308,6 +311,7 @@ func (m findItemsPageMessage) foundItems() ([]FoundItem, error) {
 			Subject:           it.Subject,
 			Preview:           it.Preview,
 			HasAttachments:    it.HasAttachments,
+			Size:              it.Size,
 			From:              it.From.Mailbox,
 			ToRecipients:      it.ToRecipients.Mailbox,
 		}
