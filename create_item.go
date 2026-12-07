@@ -52,7 +52,7 @@ type SavedItemFolderId struct {
 type Message struct {
 	MimeContent                  *MimeContent            `xml:"http://schemas.microsoft.com/exchange/services/2006/types MimeContent,omitempty"`
 	ItemId                       *ItemId                 `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemId,omitempty"`
-	ParentFolderId               *ParentFolderId         `xml:"http://schemas.microsoft.com/exchange/services/2006/types ParentFolderId,omitempty"`
+	ParentFolderId               *ItemId                 `xml:"http://schemas.microsoft.com/exchange/services/2006/types ParentFolderId,omitempty"`
 	Categories                   *Categories             `xml:"http://schemas.microsoft.com/exchange/services/2006/types Categories,omitempty"`
 	ItemClass                    *string                 `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemClass,omitempty"`
 	Subject                      *string                 `xml:"http://schemas.microsoft.com/exchange/services/2006/types Subject,omitempty"`
