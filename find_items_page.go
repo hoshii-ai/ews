@@ -155,6 +155,69 @@ type findItemsPageEnvelope struct {
 	} `xml:"Body"`
 }
 
+func (o FindItemsOptions) validate(folders []FolderRef) error {
+	if len(folders) == 0 {
+		return errors.New("ews: FindItemsPages needs a folder")
+	}
+	for _, f := range folders {
+		if f.isZero() {
+			return errors.New("ews: FindItemsPages needs non-empty folders")
+		}
+	}
+	if o.Offset < 0 {
+		return errors.New("ews: FindItemsPages offset must not be negative")
+	}
+	if o.QueryString != "" && o.Restriction != nil {
+		return errors.New("ews: FindItemsPages cannot combine QueryString and Restriction")
+	}
+	return nil
+}
+
+func (o FindItemsOptions) request(folders []FolderRef) (req findItemsPageRequest, max int) {
+	max = o.MaxEntries
+	if max <= 0 {
+		max = defaultFindItemsPage
+	}
+	if max > MaxFindItemsPage {
+		max = MaxFindItemsPage
+	}
+
+	props := &AdditionalProperties{}
+	seen := map[string]bool{}
+	for _, u := range append([]string{"item:DateTimeReceived", "item:ParentFolderId", "message:InternetMessageId"}, o.AdditionalProperties...) {
+		if !seen[u] {
+			seen[u] = true
+			props.FieldURI = append(props.FieldURI, FieldURI{FieldURI: u})
+		}
+	}
+
+	traversal := FindItemTraversalShallow
+	if o.Associated {
+		traversal = FindItemTraversalAssociated
+	}
+	req = findItemsPageRequest{
+		Traversal:       string(traversal),
+		ItemShape:       ItemShape{BaseShape: BaseShapeIdOnly, AdditionalProperties: props},
+		View:            indexedPageItemView{MaxEntriesReturned: max, Offset: o.Offset, BasePoint: "Beginning"},
+		Restriction:     o.Restriction,
+		ParentFolderIds: newFolderRefs(folders),
+		QueryString:     o.QueryString,
+	}
+	if o.Mailbox != "" {
+		for i := range req.ParentFolderIds.DistinguishedFolderId {
+			req.ParentFolderIds.DistinguishedFolderId[i].Mailbox = &mailboxRef{EmailAddress: o.Mailbox}
+		}
+	}
+	if o.SortBy != "" {
+		order := "Descending"
+		if o.Ascending {
+			order = "Ascending"
+		}
+		req.SortOrder = &sortOrder{FieldOrder: []fieldOrder{{Order: order, FieldURI: FieldURI{FieldURI: o.SortBy}}}}
+	}
+	return req, max
+}
+
 // FindItemsPage lists one page of items (Shallow traversal, IdOnly shape plus
 // DateTimeReceived, ParentFolderId and InternetMessageId) in folder.
 func FindItemsPage(ctx context.Context, c ContextClient, folder FolderRef, o FindItemsOptions, opts ...RequestOption) (*FindItemsPageResult, error) {
@@ -176,61 +239,10 @@ func FindItemsPage(ctx context.Context, c ContextClient, folder FolderRef, o Fin
 // an error carries it in Err and the others keep their page, even when every
 // folder failed; the call fails only when the request fails as a whole.
 func FindItemsPages(ctx context.Context, c ContextClient, folders []FolderRef, o FindItemsOptions, opts ...RequestOption) ([]FolderItemsPage, error) {
-	if len(folders) == 0 {
-		return nil, errors.New("ews: FindItemsPages needs a folder")
+	if err := o.validate(folders); err != nil {
+		return nil, err
 	}
-	for _, f := range folders {
-		if f.isZero() {
-			return nil, errors.New("ews: FindItemsPages needs non-empty folders")
-		}
-	}
-	if o.Offset < 0 {
-		return nil, errors.New("ews: FindItemsPages offset must not be negative")
-	}
-	if o.QueryString != "" && o.Restriction != nil {
-		return nil, errors.New("ews: FindItemsPages cannot combine QueryString and Restriction")
-	}
-	max := o.MaxEntries
-	if max <= 0 {
-		max = defaultFindItemsPage
-	}
-	if max > MaxFindItemsPage {
-		max = MaxFindItemsPage
-	}
-
-	props := &AdditionalProperties{}
-	seen := map[string]bool{}
-	for _, u := range append([]string{"item:DateTimeReceived", "item:ParentFolderId", "message:InternetMessageId"}, o.AdditionalProperties...) {
-		if !seen[u] {
-			seen[u] = true
-			props.FieldURI = append(props.FieldURI, FieldURI{FieldURI: u})
-		}
-	}
-
-	traversal := FindItemTraversalShallow
-	if o.Associated {
-		traversal = FindItemTraversalAssociated
-	}
-	req := findItemsPageRequest{
-		Traversal:       string(traversal),
-		ItemShape:       ItemShape{BaseShape: BaseShapeIdOnly, AdditionalProperties: props},
-		View:            indexedPageItemView{MaxEntriesReturned: max, Offset: o.Offset, BasePoint: "Beginning"},
-		Restriction:     o.Restriction,
-		ParentFolderIds: newFolderRefs(folders),
-		QueryString:     o.QueryString,
-	}
-	if o.Mailbox != "" {
-		for i := range req.ParentFolderIds.DistinguishedFolderId {
-			req.ParentFolderIds.DistinguishedFolderId[i].Mailbox = &mailboxRef{EmailAddress: o.Mailbox}
-		}
-	}
-	if o.SortBy != "" {
-		order := "Descending"
-		if o.Ascending {
-			order = "Ascending"
-		}
-		req.SortOrder = &sortOrder{FieldOrder: []fieldOrder{{Order: order, FieldURI: FieldURI{FieldURI: o.SortBy}}}}
-	}
+	req, max := o.request(folders)
 
 	var env findItemsPageEnvelope
 	if err := call(ctx, c, &req, &env, opts); err != nil {
