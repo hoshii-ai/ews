@@ -1,0 +1,75 @@
+<!-- UpdateItem of a meeting. Adapted from the "Update a meeting by using EWS" request of "Update appointments and meetings by using EWS in Exchange" (Microsoft Learn): AlwaysOverwrite, so the update wins over a change made since the read; body, start, end and all-day changes added; the Resources change replaced by deleting the optional attendees; times without milliseconds. -->
+<m:UpdateItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite" SendMeetingInvitationsOrCancellations="SendToAllAndSaveCopy">
+  <m:ItemChanges>
+    <t:ItemChange>
+      <t:ItemId Id="AAMkA" ChangeKey="DwAAA" />
+      <t:Updates>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="item:Subject" />
+          <t:CalendarItem>
+            <t:Subject>Team building exercise has moved!</t:Subject>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="item:Body" />
+          <t:CalendarItem>
+            <t:Body BodyType="Text">Bring walking shoes.</t:Body>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="calendar:Start" />
+          <t:CalendarItem>
+            <t:Start>2013-09-22T16:00:00Z</t:Start>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="calendar:End" />
+          <t:CalendarItem>
+            <t:End>2013-09-22T20:00:00Z</t:End>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="calendar:IsAllDayEvent" />
+          <t:CalendarItem>
+            <t:IsAllDayEvent>false</t:IsAllDayEvent>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="calendar:Location" />
+          <t:CalendarItem>
+            <t:Location>4567 Contoso Way, Redmond, OH 33333, USA</t:Location>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:SetItemField>
+          <t:FieldURI FieldURI="calendar:RequiredAttendees" />
+          <t:CalendarItem>
+            <t:RequiredAttendees>
+              <t:Attendee>
+                <t:Mailbox>
+                  <t:Name>Mack.Chaves@contoso.com</t:Name>
+                  <t:EmailAddress>Mack.Chaves@contoso.com</t:EmailAddress>
+                  <t:RoutingType>SMTP</t:RoutingType>
+                </t:Mailbox>
+              </t:Attendee>
+              <t:Attendee>
+                <t:Mailbox>
+                  <t:Name>Sadie.Daniels@contoso.com</t:Name>
+                  <t:EmailAddress>Sadie.Daniels@contoso.com</t:EmailAddress>
+                  <t:RoutingType>SMTP</t:RoutingType>
+                </t:Mailbox>
+              </t:Attendee>
+              <t:Attendee>
+                <t:Mailbox>
+                  <t:EmailAddress>alisa@contoso.com</t:EmailAddress>
+                </t:Mailbox>
+              </t:Attendee>
+            </t:RequiredAttendees>
+          </t:CalendarItem>
+        </t:SetItemField>
+        <t:DeleteItemField>
+          <t:FieldURI FieldURI="calendar:OptionalAttendees" />
+        </t:DeleteItemField>
+      </t:Updates>
+    </t:ItemChange>
+  </m:ItemChanges>
+</m:UpdateItem>

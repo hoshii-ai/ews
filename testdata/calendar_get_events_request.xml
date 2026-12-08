@@ -1,0 +1,35 @@
+<!-- GetItem of calendar items. Adapted from the GetItem request of "Create appointments and meetings by using EWS in Exchange 2013" (Microsoft Learn): the properties GetCalendarEvents reads, a custom ExtendedFieldURI, four item ids. -->
+<m:GetItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
+  <m:ItemShape>
+    <t:BaseShape>IdOnly</t:BaseShape>
+    <t:AdditionalProperties>
+      <t:FieldURI FieldURI="item:Subject" />
+      <t:FieldURI FieldURI="item:Sensitivity" />
+      <t:FieldURI FieldURI="item:Body" />
+      <t:FieldURI FieldURI="item:WebClientReadFormQueryString" />
+      <t:FieldURI FieldURI="calendar:UID" />
+      <t:FieldURI FieldURI="calendar:Start" />
+      <t:FieldURI FieldURI="calendar:End" />
+      <t:FieldURI FieldURI="calendar:IsAllDayEvent" />
+      <t:FieldURI FieldURI="calendar:Location" />
+      <t:FieldURI FieldURI="calendar:IsCancelled" />
+      <t:FieldURI FieldURI="calendar:IsResponseRequested" />
+      <t:FieldURI FieldURI="calendar:CalendarItemType" />
+      <t:FieldURI FieldURI="calendar:MyResponseType" />
+      <t:FieldURI FieldURI="calendar:Organizer" />
+      <t:FieldURI FieldURI="calendar:RequiredAttendees" />
+      <t:FieldURI FieldURI="calendar:OptionalAttendees" />
+      <t:FieldURI FieldURI="calendar:StartTimeZone" />
+      <t:FieldURI FieldURI="calendar:EndTimeZone" />
+      <t:FieldURI FieldURI="calendar:JoinOnlineMeetingUrl" />
+      <t:FieldURI FieldURI="calendar:IsOrganizer" />
+      <t:ExtendedFieldURI PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyName="EventKey" PropertyType="String" />
+    </t:AdditionalProperties>
+  </m:ItemShape>
+  <m:ItemIds>
+    <t:ItemId Id="AAMkMaster=" ChangeKey="DwAAA3" />
+    <t:ItemId Id="AAMkOccurrence=" ChangeKey="DwAAA5" />
+    <t:ItemId Id="AAMkException=" ChangeKey="DwAAA6" />
+    <t:ItemId Id="AAMkGone=" />
+  </m:ItemIds>
+</m:GetItem>

@@ -1,0 +1,10 @@
+<!-- FindItem with a CalendarView. Adapted from the FindItem request of "Get appointments and meetings by using EWS in Exchange" (Microsoft Learn): ids only, no MaxEntriesReturned, times without milliseconds. -->
+<m:FindItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" Traversal="Shallow">
+  <m:ItemShape>
+    <t:BaseShape>IdOnly</t:BaseShape>
+  </m:ItemShape>
+  <m:CalendarView StartDate="2013-08-21T17:30:24Z" EndDate="2013-09-20T17:30:24Z" />
+  <m:ParentFolderIds>
+    <t:DistinguishedFolderId Id="calendar" />
+  </m:ParentFolderIds>
+</m:FindItem>

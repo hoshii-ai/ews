@@ -162,10 +162,11 @@ const (
 )
 
 type ExtendedFieldURI struct {
-	PropertyTag  PropertyTag  `xml:"PropertyTag,attr,omitempty"`
-	PropertyType PropertyType `xml:"PropertyType,attr,omitempty"`
-	PropertyName string       `xml:"PropertyName,attr,omitempty"`
-	PropertyId   string       `xml:"PropertyId,attr,omitempty"`
+	PropertySetId string       `xml:"PropertySetId,attr,omitempty"`
+	PropertyTag   PropertyTag  `xml:"PropertyTag,attr,omitempty"`
+	PropertyType  PropertyType `xml:"PropertyType,attr,omitempty"`
+	PropertyName  string       `xml:"PropertyName,attr,omitempty"`
+	PropertyId    string       `xml:"PropertyId,attr,omitempty"`
 }
 
 type BaseShape string

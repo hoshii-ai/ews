@@ -1,0 +1,18 @@
+<!-- FindItem by a custom extended property. The paging view follows the FindItem request of "Delete appointments and cancel meetings by using EWS in Exchange", the restriction is an IsEqualTo on an ExtendedFieldURI with PropertySetId and PropertyName as "ExtendedFieldURI" describes (Microsoft Learn). -->
+<m:FindItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" Traversal="Shallow">
+  <m:ItemShape>
+    <t:BaseShape>IdOnly</t:BaseShape>
+  </m:ItemShape>
+  <m:IndexedPageItemView MaxEntriesReturned="100" Offset="0" BasePoint="Beginning" />
+  <m:Restriction>
+    <t:IsEqualTo>
+      <t:ExtendedFieldURI PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyName="EventKey" PropertyType="String" />
+      <t:FieldURIOrConstant>
+        <t:Constant Value="appointment-42" />
+      </t:FieldURIOrConstant>
+    </t:IsEqualTo>
+  </m:Restriction>
+  <m:ParentFolderIds>
+    <t:DistinguishedFolderId Id="calendar" />
+  </m:ParentFolderIds>
+</m:FindItem>
