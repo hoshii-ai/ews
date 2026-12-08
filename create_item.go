@@ -3,6 +3,7 @@ package ews
 import (
 	"context"
 	"encoding/xml"
+	"slices"
 	"strconv"
 	"time"
 
@@ -43,6 +44,15 @@ func NewCreateItemRequest(item any, config CreateItemRequestConfig) (*CreateItem
 type Items struct {
 	Message      []Message      `xml:"http://schemas.microsoft.com/exchange/services/2006/types Message"`
 	CalendarItem []CalendarItem `xml:"http://schemas.microsoft.com/exchange/services/2006/types CalendarItem"`
+	// Meeting messages extend Message in the EWS schema, so they decode into it.
+	MeetingRequest      []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingRequest"`
+	MeetingResponse     []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingResponse"`
+	MeetingCancellation []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingCancellation"`
+}
+
+// Messages lists the message items, meeting messages included.
+func (i Items) Messages() []Message {
+	return slices.Concat(i.Message, i.MeetingRequest, i.MeetingResponse, i.MeetingCancellation)
 }
 
 type SavedItemFolderId struct {
