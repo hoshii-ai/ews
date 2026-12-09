@@ -164,11 +164,10 @@ type WorkingPeriod struct {
 }
 
 type CalendarEventArray struct {
-	CalendarEvent []FreeBusyEvent `xml:"CalendarEvent"`
+	CalendarEvent []CalendarEvent `xml:"CalendarEvent"`
 }
 
-// FreeBusyEvent is one CalendarEvent of a GetUserAvailability free/busy view.
-type FreeBusyEvent struct {
+type CalendarEvent struct {
 	StartTime            Time                 `xml:"StartTime"`
 	EndTime              Time                 `xml:"EndTime"`
 	BusyType             BusyType             `xml:"BusyType"`

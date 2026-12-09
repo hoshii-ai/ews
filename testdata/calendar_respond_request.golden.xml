@@ -1,0 +1,8 @@
+<CreateItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" MessageDisposition="SaveOnly">
+  <Items xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <DeclineItem xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <Body xmlns="http://schemas.microsoft.com/exchange/services/2006/types" BodyType="Text">Out that week.</Body>
+      <ReferenceItemId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="AAAlAFVzZ"></ReferenceItemId>
+    </DeclineItem>
+  </Items>
+</CreateItem>

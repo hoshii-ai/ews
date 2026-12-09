@@ -1,6 +1,0 @@
-<!-- The DeleteItem request of "Delete appointments and cancel meetings by using EWS in Exchange" (Microsoft Learn). -->
-<m:DeleteItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" DeleteType="MoveToDeletedItems" SendMeetingCancellations="SendToAllAndSaveCopy">
-  <m:ItemIds>
-    <t:ItemId Id="AAMkA" ChangeKey="DwAAA" />
-  </m:ItemIds>
-</m:DeleteItem>

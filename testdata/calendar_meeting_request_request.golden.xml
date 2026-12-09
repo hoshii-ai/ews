@@ -1,0 +1,12 @@
+<GetItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <ItemShape xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <BaseShape xmlns="http://schemas.microsoft.com/exchange/services/2006/types">IdOnly</BaseShape>
+    <AdditionalProperties xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="meeting:AssociatedCalendarItemId"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="meeting:IsOutOfDate"></FieldURI>
+    </AdditionalProperties>
+  </ItemShape>
+  <ItemIds xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <ItemId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="AAMkRequest=" ChangeKey="CwAAA1"></ItemId>
+  </ItemIds>
+</GetItem>

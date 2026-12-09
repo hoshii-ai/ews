@@ -1,0 +1,5 @@
+<DeleteItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" DeleteType="MoveToDeletedItems" SendMeetingCancellations="SendToAllAndSaveCopy">
+  <ItemIds xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <ItemId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="AAMkA" ChangeKey="DwAAA"></ItemId>
+  </ItemIds>
+</DeleteItem>

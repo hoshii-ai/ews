@@ -1,8 +1,0 @@
-<!-- The accept request of "CreateItem (Meeting Request)" (Exchange Server 2010 reference, Microsoft Learn), with the http namespaces EWS uses. -->
-<CreateItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" MessageDisposition="SendAndSaveCopy">
-  <Items>
-    <AcceptItem xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
-      <ReferenceItemId Id="AAAlAFVzZ" ChangeKey="CwAAABYAA"/>
-    </AcceptItem>
-  </Items>
-</CreateItem>

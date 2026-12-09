@@ -1,9 +1,0 @@
-<!-- GetItem of the series master of an occurrence. Adapted from the "RecurringMasterItemId" example of "Access a recurring series by using EWS in Exchange" (Microsoft Learn): ids only. -->
-<m:GetItem xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
-  <m:ItemShape>
-    <t:BaseShape>IdOnly</t:BaseShape>
-  </m:ItemShape>
-  <m:ItemIds>
-    <t:RecurringMasterItemId OccurrenceId="AAMkOccurrence=" ChangeKey="DwAAA5" />
-  </m:ItemIds>
-</m:GetItem>

@@ -192,7 +192,7 @@ func FindItemsByInternetMessageID(ctx context.Context, c ContextClient, folders 
 			{FieldURI: "item:ParentFolderId"},
 			{FieldURI: "message:InternetMessageId"},
 		}}},
-		View:            indexedPageItemView{MaxEntriesReturned: defaultFindItemsPage, BasePoint: "Beginning"},
+		View:            &indexedPageItemView{MaxEntriesReturned: defaultFindItemsPage, BasePoint: "Beginning"},
 		Restriction:     internetMessageIDRestriction(id),
 		ParentFolderIds: refs,
 	}

@@ -12,8 +12,8 @@ import (
 
 type CreateItemRequest struct {
 	XMLName                struct{}           `xml:"http://schemas.microsoft.com/exchange/services/2006/messages CreateItem"`
-	MessageDisposition     MessageDisposition `xml:"MessageDisposition,attr"`
-	SendMeetingInvitations *string            `xml:"SendMeetingInvitations,attr,omitempty"`
+	MessageDisposition     MessageDisposition `xml:"MessageDisposition,attr,omitempty"`
+	SendMeetingInvitations MeetingSendMode    `xml:"SendMeetingInvitations,attr,omitempty"`
 	SavedItemFolderId      *SavedItemFolderId `xml:"http://schemas.microsoft.com/exchange/services/2006/messages SavedItemFolderId,omitempty"`
 	Items                  Items              `xml:"http://schemas.microsoft.com/exchange/services/2006/messages Items"`
 }
@@ -48,6 +48,14 @@ type Items struct {
 	MeetingRequest      []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingRequest"`
 	MeetingResponse     []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingResponse"`
 	MeetingCancellation []Message `xml:"http://schemas.microsoft.com/exchange/services/2006/types MeetingCancellation"`
+	// Response answers a meeting. Its XMLName is AcceptItem, TentativelyAcceptItem or DeclineItem.
+	Response *ResponseItem
+}
+
+type ResponseItem struct {
+	XMLName         xml.Name
+	Body            *Body  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Body,omitempty"`
+	ReferenceItemId ItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types ReferenceItemId"`
 }
 
 // Messages lists the message items, meeting messages included.
@@ -108,6 +116,10 @@ type Message struct {
 	ReceivedRepresenting         *OneMailbox             `xml:"http://schemas.microsoft.com/exchange/services/2006/types ReceivedRepresenting,omitempty"`
 
 	ExtendedProperties []ExtendedProperty `xml:"http://schemas.microsoft.com/exchange/services/2006/types ExtendedProperty,omitempty"`
+
+	// Meeting messages also tell their calendar item, and whether a later message replaced them.
+	AssociatedCalendarItemId *ItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types AssociatedCalendarItemId,omitempty"`
+	IsOutOfDate              bool    `xml:"http://schemas.microsoft.com/exchange/services/2006/types IsOutOfDate,omitempty"`
 }
 
 func (m *Message) GetHeaders() (map[string]string, error) {
@@ -131,20 +143,40 @@ type Categories struct {
 	String []string `xml:"http://schemas.microsoft.com/exchange/services/2006/types String"`
 }
 
+// CalendarItem is an Exchange calendar item. Requests send only the fields that are set.
 type CalendarItem struct {
-	Subject                    string      `xml:"t:Subject"`
-	Body                       Body        `xml:"t:Body"`
-	ReminderIsSet              bool        `xml:"t:ReminderIsSet"`
-	ReminderMinutesBeforeStart int         `xml:"t:ReminderMinutesBeforeStart"`
-	Start                      time.Time   `xml:"t:Start"`
-	End                        time.Time   `xml:"t:End"`
-	IsAllDayEvent              bool        `xml:"t:IsAllDayEvent"`
-	LegacyFreeBusyStatus       string      `xml:"t:LegacyFreeBusyStatus"`
-	Location                   string      `xml:"t:Location"`
-	RequiredAttendees          []Attendees `xml:"t:RequiredAttendees"`
-	OptionalAttendees          []Attendees `xml:"t:OptionalAttendees"`
-	Resources                  []Attendees `xml:"t:Resources"`
+	ItemId                       *ItemId             `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemId,omitempty"`
+	Subject                      string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types Subject,omitempty"`
+	Body                         *Body               `xml:"http://schemas.microsoft.com/exchange/services/2006/types Body,omitempty"`
+	ReminderIsSet                bool                `xml:"http://schemas.microsoft.com/exchange/services/2006/types ReminderIsSet,omitempty"`
+	ReminderMinutesBeforeStart   int                 `xml:"http://schemas.microsoft.com/exchange/services/2006/types ReminderMinutesBeforeStart,omitempty"`
+	ExtendedProperty             []ExtendedProperty  `xml:"http://schemas.microsoft.com/exchange/services/2006/types ExtendedProperty,omitempty"`
+	WebClientReadFormQueryString string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types WebClientReadFormQueryString,omitempty"`
+	UID                          string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types UID,omitempty"`
+	Start                        *time.Time          `xml:"http://schemas.microsoft.com/exchange/services/2006/types Start,omitempty"`
+	End                          *time.Time          `xml:"http://schemas.microsoft.com/exchange/services/2006/types End,omitempty"`
+	IsAllDayEvent                *bool               `xml:"http://schemas.microsoft.com/exchange/services/2006/types IsAllDayEvent,omitempty"`
+	LegacyFreeBusyStatus         string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types LegacyFreeBusyStatus,omitempty"`
+	Location                     string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types Location,omitempty"`
+	IsCancelled                  bool                `xml:"http://schemas.microsoft.com/exchange/services/2006/types IsCancelled,omitempty"`
+	IsResponseRequested          bool                `xml:"http://schemas.microsoft.com/exchange/services/2006/types IsResponseRequested,omitempty"`
+	CalendarItemType             CalendarItemType    `xml:"http://schemas.microsoft.com/exchange/services/2006/types CalendarItemType,omitempty"`
+	MyResponseType               ResponseType        `xml:"http://schemas.microsoft.com/exchange/services/2006/types MyResponseType,omitempty"`
+	Organizer                    *Mailbox            `xml:"http://schemas.microsoft.com/exchange/services/2006/types Organizer>Mailbox,omitempty"`
+	RequiredAttendees            Attendees           `xml:"http://schemas.microsoft.com/exchange/services/2006/types RequiredAttendees,omitempty"`
+	OptionalAttendees            Attendees           `xml:"http://schemas.microsoft.com/exchange/services/2006/types OptionalAttendees,omitempty"`
+	Resources                    Attendees           `xml:"http://schemas.microsoft.com/exchange/services/2006/types Resources,omitempty"`
+	Recurrence                   *Recurrence         `xml:"http://schemas.microsoft.com/exchange/services/2006/types Recurrence,omitempty"`
+	StartTimeZone                *TimeZoneDefinition `xml:"http://schemas.microsoft.com/exchange/services/2006/types StartTimeZone,omitempty"`
+	EndTimeZone                  *TimeZoneDefinition `xml:"http://schemas.microsoft.com/exchange/services/2006/types EndTimeZone,omitempty"`
+	JoinOnlineMeetingUrl         string              `xml:"http://schemas.microsoft.com/exchange/services/2006/types JoinOnlineMeetingUrl,omitempty"`
+	IsOrganizer                  bool                `xml:"http://schemas.microsoft.com/exchange/services/2006/types IsOrganizer,omitempty"`
 }
+
+const (
+	BodyTypeHTML = "HTML"
+	BodyTypeText = "Text"
+)
 
 type Body struct {
 	BodyType string `xml:"BodyType,attr"`
@@ -160,15 +192,31 @@ type XMailbox struct {
 }
 
 type Mailbox struct {
+	Name         string `xml:"http://schemas.microsoft.com/exchange/services/2006/types Name,omitempty"`
 	EmailAddress string `xml:"http://schemas.microsoft.com/exchange/services/2006/types EmailAddress"`
 }
 
 type Attendee struct {
-	Mailbox Mailbox `xml:"http://schemas.microsoft.com/exchange/services/2006/types Mailbox"`
+	Mailbox      Mailbox      `xml:"http://schemas.microsoft.com/exchange/services/2006/types Mailbox"`
+	ResponseType ResponseType `xml:"http://schemas.microsoft.com/exchange/services/2006/types ResponseType,omitempty"`
 }
 
-type Attendees struct {
+// Attendees is a list of attendees that a request leaves out when it is empty.
+type Attendees []Attendee
+
+type attendeeList struct {
 	Attendee []Attendee `xml:"http://schemas.microsoft.com/exchange/services/2006/types Attendee"`
+}
+
+func (a Attendees) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
+	return e.EncodeElement(attendeeList{a}, start)
+}
+
+func (a *Attendees) UnmarshalXML(d *xml.Decoder, start xml.StartElement) error {
+	var list attendeeList
+	err := d.DecodeElement(&list, &start)
+	*a = list.Attendee
+	return err
 }
 
 type createItemResponseBodyEnvelope struct {

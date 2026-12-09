@@ -35,7 +35,14 @@ func NewGetItemRequest(itemId ItemId, config GetItemRequestConfig) *GetItemReque
 }
 
 type ItemIds struct {
-	ItemId []ItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemId"`
+	ItemId                []ItemId                `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemId"`
+	RecurringMasterItemId []RecurringMasterItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types RecurringMasterItemId,omitempty"`
+}
+
+// RecurringMasterItemId names the series of the occurrence OccurrenceId.
+type RecurringMasterItemId struct {
+	OccurrenceId string `xml:"OccurrenceId,attr"`
+	ChangeKey    string `xml:"ChangeKey,attr,omitempty"`
 }
 
 type GetItemResponseEnvelope struct {

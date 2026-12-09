@@ -36,22 +36,22 @@ func createEvent(
 	room := make([]ews.Attendee, 1)
 	room[0] = ews.Attendee{Mailbox: ews.Mailbox{EmailAddress: location}}
 
+	end := from.Add(duration)
 	m := ews.CalendarItem{
 		Subject: subject,
-		Body: ews.Body{
+		Body: &ews.Body{
 			BodyType: bodyType,
 			Body:     []byte(body),
 		},
 		ReminderIsSet:              true,
 		ReminderMinutesBeforeStart: 15,
-		Start:                      from,
-		End:                        from.Add(duration),
-		IsAllDayEvent:              false,
+		Start:                      &from,
+		End:                        &end,
 		LegacyFreeBusyStatus:       ews.BusyTypeBusy,
 		Location:                   location,
-		RequiredAttendees:          []ews.Attendees{{Attendee: requiredAttendees}},
-		OptionalAttendees:          []ews.Attendees{{Attendee: optionalAttendees}},
-		Resources:                  []ews.Attendees{{Attendee: room}},
+		RequiredAttendees:          requiredAttendees,
+		OptionalAttendees:          optionalAttendees,
+		Resources:                  room,
 	}
 
 	return ews.CreateCalendarItem(c, m)

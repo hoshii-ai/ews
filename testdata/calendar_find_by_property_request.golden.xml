@@ -1,0 +1,17 @@
+<FindItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" Traversal="Shallow">
+  <ItemShape xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <BaseShape xmlns="http://schemas.microsoft.com/exchange/services/2006/types">IdOnly</BaseShape>
+  </ItemShape>
+  <IndexedPageItemView xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" MaxEntriesReturned="100" Offset="0" BasePoint="Beginning"></IndexedPageItemView>
+  <Restriction xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <IsEqualTo xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <ExtendedFieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyType="String" PropertyName="EventKey"></ExtendedFieldURI>
+      <FieldURIOrConstant xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <Constant xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Value="appointment-42"></Constant>
+      </FieldURIOrConstant>
+    </IsEqualTo>
+  </Restriction>
+  <ParentFolderIds xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <DistinguishedFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="calendar"></DistinguishedFolderId>
+  </ParentFolderIds>
+</FindItem>

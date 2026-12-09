@@ -1,0 +1,27 @@
+<UpdateItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" MessageDisposition="SaveOnly" ConflictResolution="AlwaysOverwrite" SendMeetingInvitationsOrCancellations="SendToAllAndSaveCopy">
+  <ItemChanges xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <ItemChange xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <ItemId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="AAMkA"></ItemId>
+      <Updates xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <SetItemField xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="calendar:Location"></FieldURI>
+          <CalendarItem xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+            <Location xmlns="http://schemas.microsoft.com/exchange/services/2006/types">4567 Contoso Way</Location>
+          </CalendarItem>
+        </SetItemField>
+        <SetItemField xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <ExtendedFieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyType="String" PropertyName="EventKey"></ExtendedFieldURI>
+          <CalendarItem xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+            <ExtendedProperty xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+              <ExtendedFieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyType="String" PropertyName="EventKey"></ExtendedFieldURI>
+              <Value xmlns="http://schemas.microsoft.com/exchange/services/2006/types">appointment-43</Value>
+            </ExtendedProperty>
+          </CalendarItem>
+        </SetItemField>
+        <DeleteItemField xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:Body"></FieldURI>
+        </DeleteItemField>
+      </Updates>
+    </ItemChange>
+  </ItemChanges>
+</UpdateItem>
