@@ -117,10 +117,7 @@ type getItemsEnvelope struct {
 // GetCalendarEvents needs Exchange 2013 or later. It reads the items, and property unless it is nil,
 // with one result per id, in order. A second GetItem finds the masters of occurrences.
 func GetCalendarEvents(ctx context.Context, c ContextClient, ids []ItemId, property *ExtendedFieldURI, opts ...RequestOption) ([]CalendarEventResult, error) {
-	req := GetItemRequest{ItemShape: ItemShape{BaseShape: BaseShapeIdOnly, AdditionalProperties: fieldURIs(calendarEventFields...)}}
-	if property != nil {
-		req.ItemShape.AdditionalProperties.ExtendedFieldURI = []ExtendedFieldURI{*property}
-	}
+	req := calendarEventsRequest(property)
 	req.ItemIds.ItemId = ids
 	res, err := getCalendarItems(ctx, c, &req, len(ids), opts)
 	if err != nil {
@@ -130,6 +127,37 @@ func GetCalendarEvents(ctx context.Context, c ContextClient, ids []ItemId, prope
 		return nil, err
 	}
 	return res, nil
+}
+
+// GetCalendarEvent reads one item like GetCalendarEvents, in a single GetItem that also asks for
+// the master of the item's series. Only an occurrence has one: Exchange answers that id with an
+// error for any other item, and SeriesMasterId stays nil. A server that refuses the two ids
+// together gets the two requests of GetCalendarEvents.
+func GetCalendarEvent(ctx context.Context, c ContextClient, id ItemId, property *ExtendedFieldURI, opts ...RequestOption) (CalendarEventResult, error) {
+	req := calendarEventsRequest(property)
+	req.ItemIds.ItemId = []ItemId{id}
+	req.ItemIds.RecurringMasterItemId = []RecurringMasterItemId{{OccurrenceId: id.Id}}
+	res, err := getCalendarItems(ctx, c, &req, 2, opts)
+	if err != nil {
+		res, err = GetCalendarEvents(ctx, c, []ItemId{id}, property, opts...)
+		if err != nil {
+			return CalendarEventResult{}, err
+		}
+	} else if res[1].Err == nil && isOccurrence(res[0].Item) {
+		res[0].SeriesMasterId = res[1].Item.ItemId
+	}
+	if res[0].Err != nil {
+		return CalendarEventResult{}, res[0].Err
+	}
+	return res[0], nil
+}
+
+func calendarEventsRequest(property *ExtendedFieldURI) GetItemRequest {
+	req := GetItemRequest{ItemShape: ItemShape{BaseShape: BaseShapeIdOnly, AdditionalProperties: fieldURIs(calendarEventFields...)}}
+	if property != nil {
+		req.ItemShape.AdditionalProperties.ExtendedFieldURI = []ExtendedFieldURI{*property}
+	}
+	return req
 }
 
 // setSeriesMasterIds asks for the master of each series in res once. An

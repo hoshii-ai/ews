@@ -3,6 +3,7 @@ package ews
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -163,6 +164,100 @@ func TestGetCalendarEventsRequestLevelError(t *testing.T) {
 
 	_, err := GetCalendarEvents(context.Background(), c, []ItemId{{Id: "a"}, {Id: "b"}}, nil)
 	requireResponseError(t, err, "ErrorAccessDenied")
+}
+
+// getItemReply answers a GetItem with one response message per id.
+func getItemReply(messages ...string) reply {
+	return reply{200, `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>` +
+		`<m:GetItemResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">` +
+		`<m:ResponseMessages>` + strings.Join(messages, "") + `</m:ResponseMessages></m:GetItemResponse></s:Body></s:Envelope>`}
+}
+
+func calendarItemMessage(id, itemType string) string {
+	return `<m:GetItemResponseMessage ResponseClass="Success"><m:ResponseCode>NoError</m:ResponseCode><m:Items><t:CalendarItem>` +
+		`<t:ItemId Id="` + id + `"/><t:CalendarItemType>` + itemType + `</t:CalendarItemType></t:CalendarItem></m:Items></m:GetItemResponseMessage>`
+}
+
+func errorMessage(code string) string {
+	return `<m:GetItemResponseMessage ResponseClass="Error"><m:ResponseCode>` + code + `</m:ResponseCode><m:Items/></m:GetItemResponseMessage>`
+}
+
+func TestGetCalendarEventReadsAnOccurrenceAndItsSeriesInOneRequest(t *testing.T) {
+	srv, reqs, bodies := newServer(t, getItemReply(calendarItemMessage("AAMkOccurrence=", "Occurrence"), calendarItemMessage("AAMkSeries=", "RecurringMaster")))
+	c := NewContextClient(srv.URL, "u", "p", nil)
+
+	res, err := GetCalendarEvent(context.Background(), c, ItemId{Id: "AAMkOccurrence="}, &eventKey, WithAnchorMailbox("sadie@contoso.com"))
+	require.NoError(t, err)
+	require.Len(t, *bodies, 1)
+	golden(t, "calendar_get_event_request.golden.xml", bodyOf(t, (*bodies)[0], "GetItem"))
+	assert.Equal(t, "sadie@contoso.com", (*reqs)[0].Header.Get("X-AnchorMailbox"))
+	assert.Equal(t, CalendarItemTypeOccurrence, res.Item.CalendarItemType)
+	assert.Equal(t, &ItemId{Id: "AAMkSeries="}, res.SeriesMasterId)
+}
+
+func TestGetCalendarEventOutsideASeriesHasNoMaster(t *testing.T) {
+	tests := map[string]reply{
+		"Exchange refuses the master of a single event":    getItemReply(calendarItemMessage("AAMkSingle=", "Single"), errorMessage("ErrorCalendarIsNotOrganizer")),
+		"Exchange answers a master with the master itself": getItemReply(calendarItemMessage("AAMkSeries=", "RecurringMaster"), calendarItemMessage("AAMkSeries=", "RecurringMaster")),
+		"the master of an occurrence is gone":              getItemReply(calendarItemMessage("AAMkOccurrence=", "Occurrence"), errorMessage("ErrorItemNotFound")),
+	}
+	for name, answer := range tests {
+		t.Run(name, func(t *testing.T) {
+			srv, _, bodies := newServer(t, answer)
+			c := NewContextClient(srv.URL, "u", "p", nil)
+
+			res, err := GetCalendarEvent(context.Background(), c, ItemId{Id: "AAMkEvent="}, nil)
+			require.NoError(t, err)
+			require.Len(t, *bodies, 1)
+			assert.NotEmpty(t, res.Item.CalendarItemType)
+			assert.Nil(t, res.SeriesMasterId)
+		})
+	}
+}
+
+func TestGetCalendarEventFailsWhenTheItemCannotBeRead(t *testing.T) {
+	tests := map[string]struct {
+		answer reply
+		code   string
+	}{
+		"the item is gone":             {getItemReply(errorMessage("ErrorItemNotFound"), errorMessage("ErrorItemNotFound")), "ErrorItemNotFound"},
+		"the whole request is refused": {reply{200, fixture(t, "get_item_error.xml")}, "ErrorAccessDenied"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			// The second answer is for the two requests a refused GetItem falls back to.
+			srv, _, _ := newServer(t, tt.answer, tt.answer)
+			c := NewContextClient(srv.URL, "u", "p", nil)
+
+			_, err := GetCalendarEvent(context.Background(), c, ItemId{Id: "AAMkEvent="}, nil)
+			requireResponseError(t, err, tt.code)
+		})
+	}
+}
+
+func TestGetCalendarEventReadsTheIdsApartWhenTheServerRefusesThemTogether(t *testing.T) {
+	refused := soapReply("GetItem", "Error", "ErrorInvalidIdMalformed", "")
+	tests := map[string]struct {
+		answers  []reply
+		seriesID *ItemId
+	}{
+		"a single event": {[]reply{refused, getItemReply(calendarItemMessage("AAMkSingle=", "Single"))}, nil},
+		"an occurrence": {
+			[]reply{refused, getItemReply(calendarItemMessage("AAMkOccurrence=", "Occurrence")), getItemReply(calendarItemMessage("AAMkSeries=", "RecurringMaster"))},
+			&ItemId{Id: "AAMkSeries="},
+		},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			srv, _, bodies := newServer(t, tt.answers...)
+			c := NewContextClient(srv.URL, "u", "p", nil)
+
+			res, err := GetCalendarEvent(context.Background(), c, ItemId{Id: "AAMkEvent="}, nil)
+			require.NoError(t, err)
+			require.Len(t, *bodies, len(tt.answers))
+			assert.Equal(t, tt.seriesID, res.SeriesMasterId)
+		})
+	}
 }
 
 func TestGetMeetingRequest(t *testing.T) {
