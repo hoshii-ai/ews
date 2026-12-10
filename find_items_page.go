@@ -102,14 +102,15 @@ type sortOrder struct {
 
 // findItemsPageRequest keeps the element order the EWS schema requires.
 type findItemsPageRequest struct {
-	XMLName         xml.Name            `xml:"http://schemas.microsoft.com/exchange/services/2006/messages FindItem"`
-	Traversal       string              `xml:"Traversal,attr"`
-	ItemShape       ItemShape           `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemShape"`
-	View            indexedPageItemView `xml:"http://schemas.microsoft.com/exchange/services/2006/messages IndexedPageItemView"`
-	Restriction     *Restriction        `xml:"http://schemas.microsoft.com/exchange/services/2006/messages Restriction,omitempty"`
-	SortOrder       *sortOrder          `xml:"http://schemas.microsoft.com/exchange/services/2006/messages SortOrder,omitempty"`
-	ParentFolderIds folderRefs          `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ParentFolderIds"`
-	QueryString     string              `xml:"http://schemas.microsoft.com/exchange/services/2006/messages QueryString,omitempty"`
+	XMLName         xml.Name             `xml:"http://schemas.microsoft.com/exchange/services/2006/messages FindItem"`
+	Traversal       string               `xml:"Traversal,attr"`
+	ItemShape       ItemShape            `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemShape"`
+	View            *indexedPageItemView `xml:"http://schemas.microsoft.com/exchange/services/2006/messages IndexedPageItemView,omitempty"`
+	CalendarView    *calendarView        `xml:"http://schemas.microsoft.com/exchange/services/2006/messages CalendarView,omitempty"`
+	Restriction     *Restriction         `xml:"http://schemas.microsoft.com/exchange/services/2006/messages Restriction,omitempty"`
+	SortOrder       *sortOrder           `xml:"http://schemas.microsoft.com/exchange/services/2006/messages SortOrder,omitempty"`
+	ParentFolderIds folderRefs           `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ParentFolderIds"`
+	QueryString     string               `xml:"http://schemas.microsoft.com/exchange/services/2006/messages QueryString,omitempty"`
 }
 
 type mailboxList struct {
@@ -198,7 +199,7 @@ func (o FindItemsOptions) request(folders []FolderRef) (req findItemsPageRequest
 	req = findItemsPageRequest{
 		Traversal:       string(traversal),
 		ItemShape:       ItemShape{BaseShape: BaseShapeIdOnly, AdditionalProperties: props},
-		View:            indexedPageItemView{MaxEntriesReturned: max, Offset: o.Offset, BasePoint: "Beginning"},
+		View:            &indexedPageItemView{MaxEntriesReturned: max, Offset: o.Offset, BasePoint: "Beginning"},
 		Restriction:     o.Restriction,
 		ParentFolderIds: newFolderRefs(folders),
 		QueryString:     o.QueryString,

@@ -1,0 +1,9 @@
+<FindItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" Traversal="Shallow">
+  <ItemShape xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <BaseShape xmlns="http://schemas.microsoft.com/exchange/services/2006/types">IdOnly</BaseShape>
+  </ItemShape>
+  <CalendarView xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" StartDate="2013-08-21T17:30:24Z" EndDate="2013-09-20T17:30:24Z"></CalendarView>
+  <ParentFolderIds xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <DistinguishedFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="calendar"></DistinguishedFolderId>
+  </ParentFolderIds>
+</FindItem>

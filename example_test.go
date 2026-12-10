@@ -76,23 +76,21 @@ func testCreateCalendarItem(c Client) error {
 	attendee = append(attendee,
 		Attendee{Mailbox: Mailbox{EmailAddress: "mhewedy@mhewedy.onmicrosoft.com"}},
 	)
-	attendees := make([]Attendees, 0)
-	attendees = append(attendees, Attendees{Attendee: attendee})
-
+	start := time.Now().Add(24 * time.Hour)
+	end := start.Add(30 * time.Minute)
 	return CreateCalendarItem(c, CalendarItem{
 		Subject: "Planning Meeting",
-		Body: Body{
+		Body: &Body{
 			BodyType: "Text",
 			Body:     []byte("Plan the agenda for next week's meeting."),
 		},
 		ReminderIsSet:              true,
 		ReminderMinutesBeforeStart: 60,
-		Start:                      time.Now().Add(24 * time.Hour),
-		End:                        time.Now().Add(24 * time.Hour).Add(30 * time.Minute),
-		IsAllDayEvent:              false,
+		Start:                      &start,
+		End:                        &end,
 		LegacyFreeBusyStatus:       "Busy",
 		Location:                   "Conference Room 721",
-		RequiredAttendees:          attendees,
+		RequiredAttendees:          attendee,
 	})
 }
 

@@ -81,9 +81,10 @@ const (
 )
 
 type deleteItemRequest struct {
-	XMLName    xml.Name   `xml:"http://schemas.microsoft.com/exchange/services/2006/messages DeleteItem"`
-	DeleteType DeleteType `xml:"DeleteType,attr"`
-	ItemIds    ItemIds    `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemIds"`
+	XMLName                  xml.Name        `xml:"http://schemas.microsoft.com/exchange/services/2006/messages DeleteItem"`
+	DeleteType               DeleteType      `xml:"DeleteType,attr"`
+	SendMeetingCancellations MeetingSendMode `xml:"SendMeetingCancellations,attr,omitempty"`
+	ItemIds                  ItemIds         `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemIds"`
 }
 
 type deleteItemEnvelope struct {
@@ -94,6 +95,16 @@ type deleteItemEnvelope struct {
 			} `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ResponseMessages"`
 		} `xml:"http://schemas.microsoft.com/exchange/services/2006/messages DeleteItemResponse"`
 	} `xml:"Body"`
+}
+
+// err returns the first response message that is an error.
+func (env *deleteItemEnvelope) err() error {
+	for _, msg := range env.Body.Response.Messages.Message {
+		if err := msg.err(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // DeleteItem deletes items. It does not set SendMeetingCancellations or
@@ -118,12 +129,7 @@ func DeleteItem(ctx context.Context, c ContextClient, items []ItemId, deleteType
 	if err := call(ctx, c, &req, &env, opts); err != nil {
 		return err
 	}
-	for _, msg := range env.Body.Response.Messages.Message {
-		if err := msg.err(); err != nil {
-			return err
-		}
-	}
-	return nil
+	return env.err()
 }
 
 // --- FindItemByInternetMessageID ---
@@ -186,7 +192,7 @@ func FindItemsByInternetMessageID(ctx context.Context, c ContextClient, folders 
 			{FieldURI: "item:ParentFolderId"},
 			{FieldURI: "message:InternetMessageId"},
 		}}},
-		View:            indexedPageItemView{MaxEntriesReturned: defaultFindItemsPage, BasePoint: "Beginning"},
+		View:            &indexedPageItemView{MaxEntriesReturned: defaultFindItemsPage, BasePoint: "Beginning"},
 		Restriction:     internetMessageIDRestriction(id),
 		ParentFolderIds: refs,
 	}
@@ -235,7 +241,7 @@ type sendMIMERequest struct {
 	} `xml:"http://schemas.microsoft.com/exchange/services/2006/messages Items"`
 }
 
-type sendMIMEEnvelope struct {
+type createItemIdEnvelope struct {
 	Body struct {
 		Response struct {
 			Messages struct {
@@ -267,7 +273,7 @@ func SendMIME(ctx context.Context, c ContextClient, mime []byte, saveTo FolderRe
 		refs := newFolderRefs([]FolderRef{saveTo})
 		req.SavedItemFolderId = &refs
 	}
-	var env sendMIMEEnvelope
+	var env createItemIdEnvelope
 	if err := call(ctx, c, &req, &env, opts); err != nil {
 		return nil, err
 	}

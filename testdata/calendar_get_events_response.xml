@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
+  <s:Header>
+    <h:ServerVersionInfo MajorVersion="15" MinorVersion="0" MajorBuildNumber="731" MinorBuildNumber="10" Version="V2_3" xmlns:h="http://schemas.microsoft.com/exchange/services/2006/types" xmlns="http://schemas.microsoft.com/exchange/services/2006/types" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" />
+  </s:Header>
+  <s:Body xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <!-- One GetItemResponseMessage per requested id, with the CalendarItem children the schema documents: a series master the mailbox organizes, an occurrence and an exception of a series it was invited to, then the ErrorItemNotFound message of "CreateItem (Meeting Request)" (Microsoft Learn). -->
+    <m:GetItemResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types">
+      <m:ResponseMessages>
+        <m:GetItemResponseMessage ResponseClass="Success">
+          <m:ResponseCode>NoError</m:ResponseCode>
+          <m:Items>
+            <t:CalendarItem>
+              <t:ItemId Id="AAMkMaster=" ChangeKey="DwAAA3" />
+              <t:Subject>Daily status meeting</t:Subject>
+              <t:Sensitivity>Normal</t:Sensitivity>
+              <t:Body BodyType="HTML" IsTruncated="false">&lt;html&gt;&lt;body&gt;Status round&lt;/body&gt;&lt;/html&gt;</t:Body>
+              <t:ExtendedProperty>
+                <t:ExtendedFieldURI PropertySetId="C11FF724-AA03-4555-9952-8FA248A11C3E" PropertyName="EventKey" PropertyType="String" />
+                <t:Value>appointment-42</t:Value>
+              </t:ExtendedProperty>
+              <t:WebClientReadFormQueryString>https://mail.contoso.com/owa/?ItemID=AAMkMaster%3D&amp;exvsurl=1&amp;viewmodel=ICalendarItemDetailsViewModelFactory</t:WebClientReadFormQueryString>
+              <t:UID>040000008200E00074C5B7101A82E00800000000D4E5F6A7</t:UID>
+              <t:Start>2013-08-19T20:00:00Z</t:Start>
+              <t:End>2013-08-19T21:00:00Z</t:End>
+              <t:IsAllDayEvent>false</t:IsAllDayEvent>
+              <t:Location>Conference Room 12</t:Location>
+              <t:IsCancelled>false</t:IsCancelled>
+              <t:IsResponseRequested>true</t:IsResponseRequested>
+              <t:CalendarItemType>RecurringMaster</t:CalendarItemType>
+              <t:MyResponseType>Organizer</t:MyResponseType>
+              <t:Organizer>
+                <t:Mailbox>
+                  <t:Name>Sadie Daniels</t:Name>
+                  <t:EmailAddress>sadie@contoso.com</t:EmailAddress>
+                  <t:RoutingType>SMTP</t:RoutingType>
+                </t:Mailbox>
+              </t:Organizer>
+              <t:RequiredAttendees>
+                <t:Attendee>
+                  <t:Mailbox>
+                    <t:Name>Mack Chaves</t:Name>
+                    <t:EmailAddress>mack@contoso.com</t:EmailAddress>
+                    <t:RoutingType>SMTP</t:RoutingType>
+                    <t:MailboxType>Mailbox</t:MailboxType>
+                  </t:Mailbox>
+                  <t:ResponseType>Accept</t:ResponseType>
+                  <t:LastResponseTime>2013-08-15T16:00:00Z</t:LastResponseTime>
+                </t:Attendee>
+                <t:Attendee>
+                  <t:Mailbox>
+                    <t:Name>Alisa</t:Name>
+                    <t:EmailAddress>alisa@contoso.com</t:EmailAddress>
+                    <t:RoutingType>SMTP</t:RoutingType>
+                  </t:Mailbox>
+                  <t:ResponseType>NoResponseReceived</t:ResponseType>
+                </t:Attendee>
+              </t:RequiredAttendees>
+              <t:OptionalAttendees>
+                <t:Attendee>
+                  <t:Mailbox>
+                    <t:Name>Magdalena Kemp</t:Name>
+                    <t:EmailAddress>magdalena@contoso.com</t:EmailAddress>
+                    <t:RoutingType>SMTP</t:RoutingType>
+                  </t:Mailbox>
+                  <t:ResponseType>Tentative</t:ResponseType>
+                </t:Attendee>
+              </t:OptionalAttendees>
+              <t:StartTimeZone Id="Pacific Standard Time" Name="(UTC-08:00) Pacific Time (US &amp; Canada)">
+                <t:Periods>
+                  <t:Period Bias="PT8H" Name="Standard" Id="Std" />
+                  <t:Period Bias="PT7H" Name="Daylight" Id="Dlt/1" />
+                </t:Periods>
+              </t:StartTimeZone>
+              <t:EndTimeZone Id="Pacific Standard Time" Name="(UTC-08:00) Pacific Time (US &amp; Canada)" />
+              <t:IsOrganizer>true</t:IsOrganizer>
+            </t:CalendarItem>
+          </m:Items>
+        </m:GetItemResponseMessage>
+        <m:GetItemResponseMessage ResponseClass="Success">
+          <m:ResponseCode>NoError</m:ResponseCode>
+          <m:Items>
+            <t:CalendarItem>
+              <t:ItemId Id="AAMkOccurrence=" ChangeKey="DwAAA5" />
+              <t:Subject>Project sync</t:Subject>
+              <t:Sensitivity>Private</t:Sensitivity>
+              <t:Body BodyType="Text" IsTruncated="false">Agenda in the shared notes.</t:Body>
+              <t:WebClientReadFormQueryString>https://mail.contoso.com/owa/?ItemID=AAMkOccurrence%3D&amp;exvsurl=1&amp;viewmodel=ICalendarItemDetailsViewModelFactory</t:WebClientReadFormQueryString>
+              <t:UID>040000008200E00074C5B7101A82E0080000000010A1B2C3</t:UID>
+              <t:Start>2013-08-21T16:00:00Z</t:Start>
+              <t:End>2013-08-21T16:30:00Z</t:End>
+              <t:IsAllDayEvent>false</t:IsAllDayEvent>
+              <t:IsCancelled>false</t:IsCancelled>
+              <t:IsResponseRequested>true</t:IsResponseRequested>
+              <t:CalendarItemType>Occurrence</t:CalendarItemType>
+              <t:MyResponseType>Tentative</t:MyResponseType>
+              <t:Organizer>
+                <t:Mailbox>
+                  <t:Name>Mack Chaves</t:Name>
+                  <t:EmailAddress>mack@contoso.com</t:EmailAddress>
+                  <t:RoutingType>SMTP</t:RoutingType>
+                </t:Mailbox>
+              </t:Organizer>
+              <t:StartTimeZone Id="W. Europe Standard Time" Name="(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna" />
+              <t:EndTimeZone Id="W. Europe Standard Time" Name="(UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna" />
+              <t:JoinOnlineMeetingUrl>https://meet.contoso.com/mack/K7XWL6QF</t:JoinOnlineMeetingUrl>
+              <t:IsOrganizer>false</t:IsOrganizer>
+            </t:CalendarItem>
+          </m:Items>
+        </m:GetItemResponseMessage>
+        <m:GetItemResponseMessage ResponseClass="Success">
+          <m:ResponseCode>NoError</m:ResponseCode>
+          <m:Items>
+            <t:CalendarItem>
+              <t:ItemId Id="AAMkException=" ChangeKey="DwAAA6" />
+              <t:Subject>Project sync (moved)</t:Subject>
+              <t:Sensitivity>Normal</t:Sensitivity>
+              <t:UID>040000008200E00074C5B7101A82E0080000000010A1B2C3</t:UID>
+              <t:Start>2013-08-22T17:00:00Z</t:Start>
+              <t:End>2013-08-22T17:30:00Z</t:End>
+              <t:IsAllDayEvent>false</t:IsAllDayEvent>
+              <t:IsCancelled>false</t:IsCancelled>
+              <t:IsResponseRequested>true</t:IsResponseRequested>
+              <t:CalendarItemType>Exception</t:CalendarItemType>
+              <t:MyResponseType>Accept</t:MyResponseType>
+              <t:Organizer>
+                <t:Mailbox>
+                  <t:Name>Mack Chaves</t:Name>
+                  <t:EmailAddress>mack@contoso.com</t:EmailAddress>
+                  <t:RoutingType>SMTP</t:RoutingType>
+                </t:Mailbox>
+              </t:Organizer>
+              <t:IsOrganizer>false</t:IsOrganizer>
+            </t:CalendarItem>
+          </m:Items>
+        </m:GetItemResponseMessage>
+        <m:GetItemResponseMessage ResponseClass="Error">
+          <m:MessageText>The specified object was not found in the store.</m:MessageText>
+          <m:ResponseCode>ErrorItemNotFound</m:ResponseCode>
+          <m:DescriptiveLinkKey>0</m:DescriptiveLinkKey>
+          <m:Items />
+        </m:GetItemResponseMessage>
+      </m:ResponseMessages>
+    </m:GetItemResponse>
+  </s:Body>
+</s:Envelope>

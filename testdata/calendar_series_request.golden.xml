@@ -1,0 +1,8 @@
+<GetItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <ItemShape xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <BaseShape xmlns="http://schemas.microsoft.com/exchange/services/2006/types">IdOnly</BaseShape>
+  </ItemShape>
+  <ItemIds xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <RecurringMasterItemId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" OccurrenceId="AAMkOccurrence=" ChangeKey="DwAAA5"></RecurringMasterItemId>
+  </ItemIds>
+</GetItem>

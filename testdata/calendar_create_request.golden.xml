@@ -1,0 +1,37 @@
+<CreateItem xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" SendMeetingInvitations="SendToAllAndSaveCopy">
+  <SavedItemFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <DistinguishedFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="calendar"></DistinguishedFolderId>
+  </SavedItemFolderId>
+  <Items xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <CalendarItem xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <Subject xmlns="http://schemas.microsoft.com/exchange/services/2006/types">Team building exercise</Subject>
+      <Body xmlns="http://schemas.microsoft.com/exchange/services/2006/types" BodyType="HTML">Let&#39;s learn to really work as a team and then have lunch!</Body>
+      <ExtendedProperty xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <ExtendedFieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" PropertySetId="c11ff724-aa03-4555-9952-8fa248a11c3e" PropertyType="String" PropertyName="EventKey"></ExtendedFieldURI>
+        <Value xmlns="http://schemas.microsoft.com/exchange/services/2006/types">appointment-42</Value>
+      </ExtendedProperty>
+      <Start xmlns="http://schemas.microsoft.com/exchange/services/2006/types">2013-09-21T16:00:00Z</Start>
+      <End xmlns="http://schemas.microsoft.com/exchange/services/2006/types">2013-09-21T20:00:00Z</End>
+      <Location xmlns="http://schemas.microsoft.com/exchange/services/2006/types">Conference Room 12</Location>
+      <RequiredAttendees xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <Attendee xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <Mailbox xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+            <EmailAddress xmlns="http://schemas.microsoft.com/exchange/services/2006/types">Mack.Chaves@contoso.com</EmailAddress>
+          </Mailbox>
+        </Attendee>
+      </RequiredAttendees>
+      <Recurrence xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <WeeklyRecurrence xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <Interval xmlns="http://schemas.microsoft.com/exchange/services/2006/types">2</Interval>
+          <DaysOfWeek xmlns="http://schemas.microsoft.com/exchange/services/2006/types">Monday Thursday</DaysOfWeek>
+        </WeeklyRecurrence>
+        <EndDateRecurrence xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+          <StartDate xmlns="http://schemas.microsoft.com/exchange/services/2006/types">2013-09-21</StartDate>
+          <EndDate xmlns="http://schemas.microsoft.com/exchange/services/2006/types">2013-12-01</EndDate>
+        </EndDateRecurrence>
+      </Recurrence>
+      <StartTimeZone xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="Pacific Standard Time"></StartTimeZone>
+      <EndTimeZone xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="Pacific Standard Time"></EndTimeZone>
+    </CalendarItem>
+  </Items>
+</CreateItem>

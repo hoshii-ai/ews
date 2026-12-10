@@ -19,7 +19,9 @@ type UpdateItemRequest struct {
 	XMLName            xml.Name            `xml:"http://schemas.microsoft.com/exchange/services/2006/messages UpdateItem"`
 	MessageDisposition MessageDisposition  `xml:"MessageDisposition,attr,omitempty"`
 	ConflictResolution *ConflictResolution `xml:"ConflictResolution,attr,omitempty"`
-	ItemChanges        ItemChanges         `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemChanges"`
+	// SendMeetingInvitationsOrCancellations is for calendar items.
+	SendMeetingInvitationsOrCancellations MeetingSendMode `xml:"SendMeetingInvitationsOrCancellations,attr,omitempty"`
+	ItemChanges                           ItemChanges     `xml:"http://schemas.microsoft.com/exchange/services/2006/messages ItemChanges"`
 }
 
 type MessageDisposition string
@@ -54,6 +56,7 @@ type SetItemField struct {
 	FieldURI         *FieldURI         `xml:"http://schemas.microsoft.com/exchange/services/2006/types FieldURI,omitempty"`
 	ExtendedFieldURI *ExtendedFieldURI `xml:"http://schemas.microsoft.com/exchange/services/2006/types ExtendedFieldURI,omitempty"`
 	Message          *Message          `xml:"http://schemas.microsoft.com/exchange/services/2006/types Message,omitempty"`
+	CalendarItem     *CalendarItem     `xml:"http://schemas.microsoft.com/exchange/services/2006/types CalendarItem,omitempty"`
 }
 
 type DeleteItemField struct {
