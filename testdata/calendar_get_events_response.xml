@@ -15,6 +15,8 @@
               <t:Subject>Daily status meeting</t:Subject>
               <t:Sensitivity>Normal</t:Sensitivity>
               <t:Body BodyType="HTML" IsTruncated="false">&lt;html&gt;&lt;body&gt;Status round&lt;/body&gt;&lt;/html&gt;</t:Body>
+              <t:ReminderIsSet>true</t:ReminderIsSet>
+              <t:ReminderMinutesBeforeStart>15</t:ReminderMinutesBeforeStart>
               <t:ExtendedProperty>
                 <t:ExtendedFieldURI PropertySetId="C11FF724-AA03-4555-9952-8FA248A11C3E" PropertyName="EventKey" PropertyType="String" />
                 <t:Value>appointment-42</t:Value>
