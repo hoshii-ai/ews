@@ -94,6 +94,8 @@ func TestGetCalendarEvents(t *testing.T) {
 		Body:                         &Body{BodyType: BodyTypeHTML, Body: []byte("<html><body>Status round</body></html>")},
 		ExtendedProperty:             []ExtendedProperty{{ExtendedFieldURI: &key, Value: &value}},
 		WebClientReadFormQueryString: "https://mail.contoso.com/owa/?ItemID=AAMkMaster%3D&exvsurl=1&viewmodel=ICalendarItemDetailsViewModelFactory",
+		ReminderIsSet:                true,
+		ReminderMinutesBeforeStart:   15,
 		UID:                          "040000008200E00074C5B7101A82E00800000000D4E5F6A7",
 		Start:                        &masterStart,
 		End:                          &masterEnd,

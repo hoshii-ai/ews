@@ -27,7 +27,8 @@ const (
 )
 
 var calendarEventFields = []string{
-	"item:Subject", "item:Body", "item:WebClientReadFormQueryString",
+	"item:Subject", "item:Body", "item:WebClientReadFormQueryString", "item:ReminderIsSet",
+	"item:ReminderMinutesBeforeStart",
 	"calendar:UID", "calendar:Start", "calendar:End", "calendar:IsAllDayEvent", "calendar:Location",
 	"calendar:IsCancelled", "calendar:IsResponseRequested", "calendar:CalendarItemType",
 	"calendar:MyResponseType", "calendar:Organizer", "calendar:RequiredAttendees",

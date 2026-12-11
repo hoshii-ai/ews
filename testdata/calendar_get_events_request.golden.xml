@@ -5,6 +5,8 @@
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:Subject"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:Body"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:WebClientReadFormQueryString"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:ReminderIsSet"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:ReminderMinutesBeforeStart"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="calendar:UID"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="calendar:Start"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="calendar:End"></FieldURI>
