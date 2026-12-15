@@ -1,0 +1,13 @@
+<ApplyConversationAction xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+  <ConversationActions xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+    <ConversationAction xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+      <Action xmlns="http://schemas.microsoft.com/exchange/services/2006/types">SetReadState</Action>
+      <ConversationId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="AAQkConv="></ConversationId>
+      <ContextFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/types">
+        <DistinguishedFolderId xmlns="http://schemas.microsoft.com/exchange/services/2006/types" Id="inbox"></DistinguishedFolderId>
+      </ContextFolderId>
+      <IsRead xmlns="http://schemas.microsoft.com/exchange/services/2006/types">true</IsRead>
+      <SuppressReadReceipts xmlns="http://schemas.microsoft.com/exchange/services/2006/types">true</SuppressReadReceipts>
+    </ConversationAction>
+  </ConversationActions>
+</ApplyConversationAction>
