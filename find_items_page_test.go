@@ -55,7 +55,7 @@ func TestFindItemsPagePaging(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, p1.Items, 2)
 	assert.Equal(t, FoundItem{
-		ItemId: "AAMk1", ChangeKey: "CK1", InternetMessageId: "<a@x>",
+		Kind: "Message", ItemId: "AAMk1", ChangeKey: "CK1", InternetMessageId: "<a@x>",
 		DateTimeReceived: time.Date(2024, 5, 1, 9, 0, 0, 0, time.UTC), ParentFolderId: "AAMkInbox==",
 	}, p1.Items[0])
 	assert.Equal(t, 3, p1.TotalItemsInView)

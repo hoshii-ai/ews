@@ -30,9 +30,10 @@ type FindItemsOptions struct {
 	Ascending bool
 	// AdditionalProperties are FieldURIs. item:DateTimeReceived,
 	// item:ParentFolderId and message:InternetMessageId are always requested.
-	// FoundItem carries Subject, Preview, HasAttachments, Size, From and
-	// ToRecipients when item:Subject, item:Preview, item:HasAttachments,
-	// item:Size, message:From and message:ToRecipients are listed.
+	// FoundItem carries DateTimeSent, Subject, Preview, HasAttachments, Size,
+	// From and ToRecipients when item:DateTimeSent, item:Subject, item:Preview,
+	// item:HasAttachments, item:Size, message:From and message:ToRecipients
+	// are listed.
 	AdditionalProperties []string
 	// Associated searches folder-associated (FAI) items, e.g. configuration
 	// items, instead of regular mail (Traversal=Associated).
@@ -44,10 +45,15 @@ type FindItemsOptions struct {
 
 // FoundItem is one item of a FindItemsPage result.
 type FoundItem struct {
+	// Kind is the item's element name in the response: "Message",
+	// "MeetingRequest", "MeetingResponse", "MeetingCancellation",
+	// "CalendarItem", "Contact", "Task" and so on.
+	Kind              string
 	ItemId            string
 	ChangeKey         string
 	InternetMessageId string
 	DateTimeReceived  time.Time
+	DateTimeSent      time.Time
 	ParentFolderId    string
 	Subject           string
 	Preview           string
@@ -118,9 +124,11 @@ type mailboxList struct {
 }
 
 type foundItemXML struct {
+	XMLName           xml.Name
 	ItemId            ItemId  `xml:"http://schemas.microsoft.com/exchange/services/2006/types ItemId"`
 	ParentFolderId    *ItemId `xml:"http://schemas.microsoft.com/exchange/services/2006/types ParentFolderId"`
 	DateTimeReceived  string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types DateTimeReceived"`
+	DateTimeSent      string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types DateTimeSent"`
 	InternetMessageId string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types InternetMessageId"`
 	Subject           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Subject"`
 	Preview           string  `xml:"http://schemas.microsoft.com/exchange/services/2006/types Preview"`
@@ -318,6 +326,7 @@ func (m findItemsPageMessage) foundItems() ([]FoundItem, error) {
 	items := make([]FoundItem, 0, len(m.RootFolder.Items.Item))
 	for _, it := range m.RootFolder.Items.Item {
 		fi := FoundItem{
+			Kind:              it.XMLName.Local,
 			ItemId:            it.ItemId.Id,
 			ChangeKey:         it.ItemId.ChangeKey,
 			InternetMessageId: it.InternetMessageId,
@@ -337,6 +346,13 @@ func (m findItemsPageMessage) foundItems() ([]FoundItem, error) {
 				return nil, fmt.Errorf("ews: FindItemsPage item %s: bad DateTimeReceived %q: %w", it.ItemId.Id, it.DateTimeReceived, err)
 			}
 			fi.DateTimeReceived = t
+		}
+		if it.DateTimeSent != "" {
+			t, err := time.Parse(time.RFC3339, it.DateTimeSent)
+			if err != nil {
+				return nil, fmt.Errorf("ews: FindItemsPage item %s: bad DateTimeSent %q: %w", it.ItemId.Id, it.DateTimeSent, err)
+			}
+			fi.DateTimeSent = t
 		}
 		items = append(items, fi)
 	}
