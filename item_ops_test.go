@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -94,6 +95,46 @@ func TestFindItemsByInternetMessageID(t *testing.T) {
 	assert.Equal(t, "AAOrders==", res[2].Items[0].ParentFolderId)
 
 	golden(t, "find_by_message_id_many_folders_request.golden.xml", bodyOf(t, (*bodies)[0], "FindItem"))
+}
+
+func TestFindItemsByInternetMessageIDReadsKindSentSubjectAndFrom(t *testing.T) {
+	srv, _, _ := newServer(t, reply{200, fixture(t, "find_msgid_message_and_meeting.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	res, err := FindItemsByInternetMessageID(context.Background(), c, []FolderRef{{DistinguishedId: "inbox"}}, "<m@x>")
+	require.NoError(t, err)
+	require.Len(t, res, 1)
+	require.NoError(t, res[0].Err)
+	require.Len(t, res[0].Items, 2)
+
+	msg, meeting := res[0].Items[0], res[0].Items[1]
+	assert.Equal(t, "Message", msg.Kind)
+	assert.Equal(t, time.Date(2024, 5, 1, 8, 59, 30, 0, time.UTC), msg.DateTimeSent)
+	assert.Equal(t, time.Date(2024, 5, 1, 9, 0, 0, 0, time.UTC), msg.DateTimeReceived)
+	assert.Equal(t, "Quarterly report", msg.Subject)
+	assert.Equal(t, EmailAddress{Name: "Ann", EmailAddress: "ann@example.com"}, msg.From)
+
+	assert.Equal(t, "MeetingRequest", meeting.Kind)
+	assert.Equal(t, time.Date(2024, 5, 2, 7, 15, 0, 0, time.UTC), meeting.DateTimeSent)
+	assert.Equal(t, "Planning", meeting.Subject)
+	assert.Equal(t, EmailAddress{Name: "Bob", EmailAddress: "bob@example.com"}, meeting.From)
+}
+
+func TestFindItemsPageReadsDateTimeSentWhenRequested(t *testing.T) {
+	srv, _, bodies := newServer(t, reply{200, fixture(t, "find_msgid_message_and_meeting.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	page, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{AdditionalProperties: []string{"item:DateTimeSent"}})
+	require.NoError(t, err)
+	require.Len(t, page.Items, 2)
+	assert.Equal(t, time.Date(2024, 5, 1, 8, 59, 30, 0, time.UTC), page.Items[0].DateTimeSent)
+	assert.Contains(t, bodyOf(t, (*bodies)[0], "FindItem"), `FieldURI="item:DateTimeSent"`)
+}
+
+func TestFindItemsPageRejectsABadDateTimeSent(t *testing.T) {
+	srv, _, _ := newServer(t, reply{200, fixture(t, "find_bad_date_time_sent.xml")})
+	c := NewContextClient(srv.URL, "u", "p", nil)
+	_, err := FindItemsPage(context.Background(), c, FolderRef{DistinguishedId: "inbox"}, FindItemsOptions{AdditionalProperties: []string{"item:DateTimeSent"}})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "bad DateTimeSent")
 }
 
 func TestFindItemsByInternetMessageIDRejectsAResponseCountMismatch(t *testing.T) {

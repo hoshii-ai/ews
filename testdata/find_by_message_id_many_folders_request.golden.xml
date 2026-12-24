@@ -5,6 +5,9 @@
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:DateTimeReceived"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:ParentFolderId"></FieldURI>
       <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="message:InternetMessageId"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:DateTimeSent"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="item:Subject"></FieldURI>
+      <FieldURI xmlns="http://schemas.microsoft.com/exchange/services/2006/types" FieldURI="message:From"></FieldURI>
     </AdditionalProperties>
   </ItemShape>
   <IndexedPageItemView xmlns="http://schemas.microsoft.com/exchange/services/2006/messages" MaxEntriesReturned="100" Offset="0" BasePoint="Beginning"></IndexedPageItemView>

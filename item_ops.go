@@ -163,6 +163,7 @@ type FolderItems struct {
 // request. FindItem has no Deep traversal, but it takes several parent folders
 // and answers one response message per folder. The result follows the
 // serialized request order, which lists distinguished folders before folder ids.
+// Each FoundItem also carries DateTimeSent, Subject and From.
 func FindItemsByInternetMessageID(ctx context.Context, c ContextClient, folders []FolderRef, id string, opts ...RequestOption) ([]FolderItems, error) {
 	if id == "" {
 		return nil, errors.New("ews: FindItemsByInternetMessageID needs a message id")
@@ -191,6 +192,9 @@ func FindItemsByInternetMessageID(ctx context.Context, c ContextClient, folders 
 			{FieldURI: "item:DateTimeReceived"},
 			{FieldURI: "item:ParentFolderId"},
 			{FieldURI: "message:InternetMessageId"},
+			{FieldURI: "item:DateTimeSent"},
+			{FieldURI: "item:Subject"},
+			{FieldURI: "message:From"},
 		}}},
 		View:            &indexedPageItemView{MaxEntriesReturned: defaultFindItemsPage, BasePoint: "Beginning"},
 		Restriction:     internetMessageIDRestriction(id),
